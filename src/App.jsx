@@ -48,10 +48,25 @@ function Dashboard() {
   return <main className="page-main"><div className="container"><div className="page-heading"><div className="eyebrow">LEARNER SPACE</div><h1>Welcome to your <span>dashboard.</span></h1><p>{user.email}</p></div><div className="dashboard-grid">{[["My courses","Your enrolled learning"],["Learning progress","Continue your lessons"],["Purchases","View order history"],["Bookmarks","Saved lessons and notes"],["Tests & results","Your assessment history"],["Account settings","Manage your profile"]].map(([a,b])=><div className="dashboard-card" key={a}><span className="mini-icon purple"><Layers3/></span><h3>{a}</h3><p>{b}</p><span className="coming">Available as content is published</span></div>)}</div><button className="btn btn-ghost" onClick={signOut}>Sign out</button></div></main>;
 }
 
+const schoolSubjects = {
+  "class-6": ["Mathematics","Science","English","Hindi","Social Science","Computer Science"],
+  "class-7": ["Mathematics","Science","English","Hindi","Social Science","Computer Science"],
+  "class-8": ["Mathematics","Science","English","Hindi","Social Science","Computer Science"],
+  "class-9": ["Mathematics","Science","English","Hindi","Social Science","Computer Science"],
+  "class-10": ["Mathematics","Science","English","Hindi","Social Science","Computer Science"],
+  "class-11": ["Physics","Chemistry","Mathematics","Biology","English","Computer Science"],
+  "class-12": ["Physics","Chemistry","Mathematics","Biology","English","Computer Science"]
+};
 function ClassPage() {
-  const {id}=useParams(); const g=grades.find(x=>x.id===id);
+  const {id}=useParams(); const g=grades.find(x=>x.id===id); const subjects=schoolSubjects[id]||[];
   if(!g) return <Navigate to="/courses"/>;
-  return <main className="page-main"><div className="container"><div className="page-heading"><div className="eyebrow">SCHOOL LEARNING</div><h1>{g.name} <span>Learning Hub</span></h1><p>{g.subtitle}. Explore subjects, chapters, lessons and practice material.</p></div><div className="detail-panel"><h2>Subject and chapter library</h2><p>This class hub is ready to be populated through the course content database. Admins can add subjects, chapters, lessons, PDFs and videos without creating separate source-code pages.</p><Link className="btn btn-primary" to="/courses">Browse available courses</Link></div></div></main>;
+  return <main className="page-main"><div className="container"><div className="page-heading"><div className="eyebrow">SCHOOL LEARNING · 50 TOPIC SLOTS PER SUBJECT</div><h1>{g.name} <span>Learning Hub</span></h1><p>{g.subtitle}. Select a subject to explore its structured topic library.</p></div><div className="grade-grid">{subjects.map((subject,index)=><Link className="grade-card" key={subject} to={`/learn/${id}/${encodeURIComponent(subject.toLowerCase().replaceAll(' ','-'))}/1`}><span className="grade-number">0{index+1}</span><span className="grade-icon"><BookOpen/></span><h3>{subject}</h3><p>50 topic pages planned</p><span className="grade-arrow"><ArrowUpRight/></span></Link>)}</div><div className="detail-panel"><h2>Expandable digital library</h2><p>The site uses reusable subject and topic routes, so lesson pages can be added without hand-coding a separate React page for every topic. Topic content, PDFs, videos and tests still need to be supplied and published before students can study them.</p></div></div></main>;
+}
+function LearningPage(){
+  const {grade,subject,unit}=useParams(); const g=grades.find(x=>x.id===grade); const n=Math.max(1,Math.min(50,Number(unit)||1));
+  if(!g || !schoolSubjects[grade]?.some(x=>x.toLowerCase().replaceAll(' ','-')===subject)) return <Navigate to="/courses"/>;
+  const label=subject.split('-').map(x=>x.charAt(0).toUpperCase()+x.slice(1)).join(' ');
+  return <main className="page-main"><div className="container"><div className="eyebrow"><Link to={`/classes/${grade}`}>{g.name}</Link> · {label.toUpperCase()}</div><div className="page-heading"><h1>{label}: <span>Topic {n}</span></h1><p>Structured learning page for {g.name}.</p></div><div className="detail-panel"><h2>Learning content workspace</h2><p>This is a ready topic-page structure. The actual lesson text, notes, diagrams, video and practice questions must be added by the academy before this topic is published to students.</p><div className="topic-pager">{Array.from({length:50},(_,i)=>i+1).map(x=><Link key={x} className={x===n?"topic-number active":"topic-number"} to={`/learn/${grade}/${subject}/${x}`}>{x}</Link>)}</div></div></div></main>;
 }
 
 function StaticPage({title,children}) { return <main className="page-main"><div className="container narrow"><div className="eyebrow">BHARTIYA SIKSHA ACADEMY</div><h1>{title}</h1>{children}</div></main>; }
@@ -61,7 +76,7 @@ export default function App() {
   if(loading) return <div className="loading-screen">Loading your learning space…</div>;
   return <><Header/><Routes>
     <Route path="/" element={<Home/>}/><Route path="/courses" element={<Courses/>}/><Route path="/course/:id" element={<CourseDetail/>}/>
-    <Route path="/classes/:id" element={<ClassPage/>}/><Route path="/login" element={<AuthPage mode="login"/>}/><Route path="/signup" element={<AuthPage mode="signup"/>}/><Route path="/dashboard" element={<Dashboard/>}/>
+    <Route path="/classes/:id" element={<ClassPage/>}/><Route path="/learn/:grade/:subject/:unit" element={<LearningPage/>}/><Route path="/login" element={<AuthPage mode="login"/>}/><Route path="/signup" element={<AuthPage mode="signup"/>}/><Route path="/dashboard" element={<Dashboard/>}/>
     <Route path="/about" element={<StaticPage title="Education with purpose."><p className="body-copy">Bhartiya Siksha Academy is dedicated to quality education, academic excellence and student success. Our aim is to help learners build strong concepts, confidence and a lifelong respect for knowledge.</p><p className="body-copy">॥ विद्या ददाति विनयं ॥</p></StaticPage>}/>
     <Route path="/contact" element={<StaticPage title="We're here to help."><p className="body-copy">Email: <a href="mailto:bhartiyasikshaacademy@gmail.com">bhartiyasikshaacademy@gmail.com</a></p><p className="body-copy">Phone: <a href="tel:+917982513144">+91 79825 13144</a> · <a href="tel:+918287879521">+91 82878 79521</a></p></StaticPage>}/>
     <Route path="/privacy" element={<StaticPage title="Privacy policy"><p className="body-copy">Publish a reviewed privacy policy before enabling student registrations. Collect only information needed to provide learning services. Add your final data retention, contact and grievance process before launch.</p></StaticPage>}/>
