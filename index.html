@@ -1,14 +1,35 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#10172d" />
-    <meta name="description" content="Bhartiya Siksha Academy — quality education, academic excellence and student success." />
-    <title>Bhartiya Siksha Academy | Learn • Prepare • Achieve</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  </head>
-  <body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body>
-</html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bhartiya Siksha Academy</title>
+<meta name="description" content="Bhartiya Siksha Academy: Classes 6 to 12, JEE and NEET preparation.">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans&family=Noto+Sans+Devanagari&family=Noto+Serif:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body>
+<header><div class="wrap"><a class="brand" href="#home"><img src="assets/logo.png" alt="Academy emblem" onerror="this.remove()">Bhartiya Siksha Academy</a>
+<nav aria-label="Main"><a href="#home">Home</a><a href="#courses">Classes</a><a href="jee.html">JEE</a><a href="neet.html">NEET</a><a href="#about">About</a><a href="#contact">Contact</a><a href="portal.html">Login</a><a href="account.html">Accounts &amp; UPI</a></nav></div></header>
+<main class="wrap">
+<div id="home">
+<section><p class="motto" lang="hi">॥ विद्या ददाति विनयं ॥</p><h1>Structured learning from Class 6 to JEE and NEET</h1>
+<p>भारतीय शिक्षा अकादमी — Knowledge • Discipline • Excellence</p>
+<a class="btn main" href="#courses">Explore courses</a><a class="btn" href="#contact">Contact us</a></section>
+<section><h2>How to begin</h2><ol><li>Choose your class or exam path.</li><li>Pick a subject.</li><li>Contact the academy for admission and study material details.</li></ol></section>
+<section><h2>Subjects</h2><p><b>Classes 6 to 10:</b> Mathematics, Science, Social Science, English, Hindi.</p><p><b>Classes 11 and 12:</b> Physics, Chemistry, Mathematics, Biology, English, Hindi.</p></section>
+<section><h2>JEE and NEET</h2><div class="grid"><a class="card" href="jee.html"><h3>JEE Preparation</h3><p>Physics, Chemistry and Mathematics.</p></a><a class="card" href="neet.html"><h3>NEET Preparation</h3><p>Physics, Chemistry and Biology.</p></a></div></section>
+<section><h2>For students</h2><p>After login you can open published lessons, mark them complete, submit assignments, take tests, save bookmarks and raise a support ticket.</p><a class="btn" href="portal.html">Login or register</a></section>
+<section><h2>For teachers</h2><p>Teachers assigned by the academy can draft lessons, set assignments, give feedback and prepare tests.</p></section>
+<section><h2>Common questions</h2>
+<details><summary>Which classes are covered?</summary><p>Classes 6 to 12, with separate JEE and NEET paths.</p></details>
+<details><summary>How do I join?</summary><p>Call or email us, or send the contact form.</p></details>
+<details><summary>Where are the notes?</summary><p>Published material appears on each class page.</p></details></section>
+</div>
+<section id="courses"><h2>Classes and exam paths</h2><div class="grid" id="list"></div></section>
+<section id="course" hidden></section>
+<section id="about" hidden><h2>About the academy</h2><p>Bhartiya Siksha Academy is an education academy for school students and JEE and NEET aspirants, guided by knowledge, discipline and excellence.</p></section>
+<section id="contact" hidden><h2>Contact</h2>
+<p><a href="mailto:bhartiyasikshaacademy@gmail.com">bhartiyasikshaacademy@gmail.com</a><br><a href="tel:+917982513144">7982513144</a><br><a href="tel:+918287879521">8287879521</a></p><br>
+<form name="contact" method="POST" data-netlify="true" netlify-honeypot="website">
+<input type="hidden" name="form-name" value="contact"><p hidden><input name="website"></p>
+<label>Name<input name="name" required></label><label>Phone<input name="phone" type="tel" required></label>
+<label>Message<textarea name="message" rows="4" required></textarea></label><label><input type="checkbox" name="consent" required style="width:auto"> I agree to be contacted about this enquiry.</label><button class="btn main">Send message</button></form></section>
+</main>
+<footer><div class="wrap"><p>Bhartiya Siksha Academy</p><p class="motto" lang="hi">॥ विद्या ददाति विनयं ॥</p><p class="mute">Knowledge • Discipline • Excellence</p><a href="#contact">Contact details</a> · <a href="faq.html">FAQ</a> · <a href="accessibility.html">Accessibility Statement</a> · <a href="report-error.html">Report an Error</a> · <a href="copyright.html">Copyright and Content Notice</a> · <a href="sitemap.html">Sitemap</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="portal.html">Login</a></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="content.js"></script><script src="app.js"></script><script src="public.js"></script></body></html>

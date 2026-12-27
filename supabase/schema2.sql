@@ -1,0 +1,31 @@
+create function can_teach(c text) returns boolean language sql stable security definer set search_path=public as $$select exists(select 1 from profiles where id=auth.uid() and (role='admin' or (role='teacher' and c=any(courses))))$$;
+create function my_name() returns text language sql stable security definer set search_path=public as $$select coalesce(name,'') from profiles where id=auth.uid()$$;
+create table assignments(id bigint generated always as identity primary key, course text not null, title text not null, instructions text not null, due date);
+create table submissions(assignment_id bigint references assignments on delete cascade, user_id uuid default auth.uid() references profiles on delete cascade, student text not null, answer text not null check(length(answer)<=5000), marks int, feedback text, primary key(assignment_id,user_id));
+create table tests(id bigint generated always as identity primary key, course text not null, title text not null, published boolean not null default false);
+create table questions(id bigint generated always as identity primary key, test_id bigint not null references tests on delete cascade, q text not null, options text[] not null, correct int not null check(correct between 1 and 4));
+create table attempts(test_id bigint references tests on delete cascade, user_id uuid references profiles on delete cascade, student text, score int, total int, primary key(test_id,user_id));
+create table bookmarks(user_id uuid default auth.uid() references profiles on delete cascade, lesson_id bigint references lessons on delete cascade, primary key(user_id,lesson_id));
+-- Payment: sirf aapka server (service_role) in dono me likhega
+create table orders(id uuid primary key default gen_random_uuid(), user_id uuid not null references profiles, course text not null, amount numeric(10,2) not null, currency text not null default 'INR', status text not null default 'pending' check(status in('pending','paid','failed','refunded')), provider_ref text unique, created_at timestamptz default now());
+create table payment_events(event_id text primary key, order_id uuid references orders, received_at timestamptz default now());
+alter table assignments enable row level security; alter table submissions enable row level security; alter table tests enable row level security; alter table questions enable row level security; alter table attempts enable row level security; alter table bookmarks enable row level security; alter table orders enable row level security; alter table payment_events enable row level security;
+create policy as_read on assignments for select to authenticated using(true);
+create policy as_add on assignments for insert with check(can_teach(course));
+create policy s_add on submissions for insert with check(user_id=auth.uid() and student=my_name() and marks is null and feedback is null);
+create policy s_read on submissions for select using(user_id=auth.uid() or exists(select 1 from assignments a where a.id=assignment_id and can_teach(a.course)));
+create policy s_grade on submissions for update using(exists(select 1 from assignments a where a.id=assignment_id and can_teach(a.course)));
+revoke update on submissions from anon,authenticated; grant update(marks,feedback) on submissions to authenticated;
+create policy t_read2 on tests for select using(published or can_teach(course));
+create policy t_add2 on tests for insert with check(can_teach(course) and (not published or my_role()='admin'));
+create policy t_pub on tests for update using(my_role()='admin');
+create policy q_read on questions for select using(exists(select 1 from tests t where t.id=test_id and can_teach(t.course)));
+create policy q_add on questions for insert with check(exists(select 1 from tests t where t.id=test_id and can_teach(t.course) and (not t.published or my_role()='admin')));
+create policy at_read on attempts for select using(user_id=auth.uid() or exists(select 1 from tests t where t.id=test_id and can_teach(t.course)));
+create policy b_own on bookmarks for all using(user_id=auth.uid()) with check(user_id=auth.uid());
+create policy o_read on orders for select using(user_id=auth.uid() or my_role()='admin');
+create function get_test(tid bigint) returns table(id bigint,q text,options text[]) language sql security definer set search_path=public as $$select x.id,x.q,x.options from questions x join tests t on t.id=x.test_id where t.id=tid and t.published and auth.uid() is not null order by x.id$$;
+create function submit_test(tid bigint, ans jsonb) returns text language plpgsql security definer set search_path=public as $$declare s int; n int; begin
+ if auth.uid() is null or not exists(select 1 from tests where id=tid and published) then raise exception 'Not allowed'; end if;
+ select count(*) filter(where ans->>(id::text)=correct::text), count(*) into s,n from questions where test_id=tid;
+ insert into attempts values(tid,auth.uid(),my_name(),s,n); return s||'/'||n; end$$;
